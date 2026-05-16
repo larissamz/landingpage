@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HydroSense — A Garrafa Inteligente do Futuro</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00b4d8;
+            --primary-dark: #0077b6;
+            --accent: #90e0ef;
+            --dark: #0a1628;
+            --dark-light: #132040;
+            --light: #caf0f8;
+            --white: #ffffff;
+            --gradient: linear-gradient(135deg, #0077b6, #00b4d8, #90e0ef);
+            --gradient-dark: linear-gradient(180deg, #0a1628 0%, #132040 100%);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--dark);
+            color: var(--white);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul { list-style: none; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1.2rem 0;
+            transition: all 0.4s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(10, 22, 40, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 0.8rem 0;
+            box-shadow: 0 4px 30px rgba(0, 180, 216, 0.1);
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.75);
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--white);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: var(--white);
+            box-shadow: 0 4px 20px rgba(0, 180, 216, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 180, 216, 0.5);
+        }
+
+        .btn-outline {
+            border: 2px solid rgba(0, 180, 216, 0.5);
+            color: var(--primary);
+            background: transparent;
+        }
+
+        .btn-outline:hover {
+            background: rgba(0, 180, 216, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 5px;
+        }
+
+        .hamburger span {
+            width: 28px;
+            height: 2.5px;
+            background: var(--white);
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding-top: 5rem;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .hero-bg .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+        }
+
+        .hero-bg .circle-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--primary-dark);
+            top: -100px;
+            right: -100px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .hero-bg .circle-2 {
+            width: 350px;
+            height: 350px;
+            background: var(--primary);
+            bottom: -50px;
+            left: -50px;
+            animation: float 6s ease-in-out infinite reverse;
+        }
+
+        .hero-bg .circle-3 {
+            width: 200px;
+            height: 200px;
+            background: var(--accent);
+            top: 50%;
+            left: 50%;
+            animation: float 10s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        .hero .container {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-content {
+            animation: slideInLeft 1s ease forwards;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-60px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(0, 180, 216, 0.1);
+            border: 1px solid rgba(0, 180, 216, 0.3);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.5); }
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        .hero h1 .highlight {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: rgba(255,255,255,0.65);
+            margin-bottom: 2rem;
+            max-width: 480px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 2.5rem;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .stat h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat p {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 0;
+        }
+
+        /* Hero Bottle Visual */
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            animation: slideInRight 1s ease forwards;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(60px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .bottle-container {
+            position: relative;
+            width: 300px;
+            height: 500px;
+        }
+
+        .bottle-glow {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(0, 180, 216, 0.3), transparent);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.8; }
+        }
+
+        .bottle-svg {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 20px 60px rgba(0, 180, 216, 0.3));
+            animation: bottleFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes bottleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .floating-ring {
+            position: absolute;
+            border: 2px solid rgba(0, 180, 216, 0.15);
+            border-radius: 50%;
+            animation: ringRotate 12s linear infinite;
+        }
+
+        .ring-1 {
+            width: 320px;
+            height: 320px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .ring-2 {
+            width: 380px;
+            height: 380px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-direction: reverse;
+            animation-duration: 16s;
+        }
+
+        @keyframes ringRotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .ring-dot {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .ring-1 .ring-dot { top: 0; left: 50%; transform: translate(-50%, -50%); }
+        .ring-2 .ring-dot { bottom: 0; right: 0; transform: translate(50%, 50%); }
+
+        /* ===== SECTION COMMON ===== */
+        section {
+            padding: 6rem 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-tag {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            background: rgba(0, 180, 216, 0.1);
+            border: 1px solid rgba(0, 180, 216, 0.2);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -0.5px;
+        }
+
+        .section-header p {
+            color: rgba(255,255,255,0.55);
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 1.05rem;
+        }
+
+        /* ===== FEATURES ===== */
+        .features {
+            background: var(--dark-light);
+            position: relative;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 2.5rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(0, 180, 216, 0.2);
+            background: rgba(0, 180, 216, 0.03);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: rgba(0, 180, 216, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover .feature-icon {
+            background: rgba(0, 180, 216, 0.2);
+            transform: scale(1.1);
+        }
+
+        .feature-card h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* ===== HOW IT WORKS ===== */
+        .how-it-works {
+            position: relative;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            position: relative;
+        }
+
+        .steps::before {
+            content: '';
+            position: absolute;
+            top: 50px;
+            left: 12.5%;
+            right: 12.5%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 180, 216, 0.3), rgba(0, 180, 216, 0.3), transparent);
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--dark);
+            border: 2px solid rgba(0, 180, 216, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            transition: all 0.4s;
+        }
+
+        .step:hover .step-number {
+            background: var(--gradient);
+            color: var(--white);
+            border-color: transparent;
+            transform: scale(1.15);
+            box-shadow: 0 8px 30px rgba(0, 180, 216, 0.4);
+        }
+
+        .step h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .step p {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.9rem;
+        }
+
+        /* ===== PRODUCT SHOWCASE ===== */
+        .showcase {
+            background: var(--dark-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .showcase-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .showcase-visual {
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .showcase-bottle {
+            width: 250px;
+            transition: transform 0.6s ease;
+        }
+
+        .showcase-bottle:hover {
+            transform: rotate(-5deg) scale(1.05);
+        }
+
+        .showcase-info h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+        }
+
+        .showcase-info h2 span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .showcase-info > p {
+            color: rgba(255,255,255,0.55);
+            margin-bottom: 2rem;
+            font-size: 1.05rem;
+        }
+
+        .spec-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .spec-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.2rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .spec-item:hover {
+            background: rgba(0, 180, 216, 0.05);
+            border-color: rgba(0, 180, 216, 0.2);
+            transform: translateX(8px);
+        }
+
+        .spec-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(0, 180, 216, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .spec-item h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.15rem;
+        }
+
+        .spec-item p {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.45);
+        }
+
+        /* ===== TESTIMONIALS ===== */
+        .testimonials {
+            position: relative;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .testimonial-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 180, 216, 0.2);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .testimonial-stars {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 1rem;
+            color: #fbbf24;
+            font-size: 0.9rem;
+        }
+
+        .testimonial-card blockquote {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .author-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .author-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .author-info p {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* ===== PRICING ===== */
+        .pricing {
+            background: var(--dark-light);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .pricing-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 24px;
+            padding: 2.5rem;
+            text-align: center;
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .pricing-card.featured {
+            background: rgba(0, 180, 216, 0.05);
+            border-color: rgba(0, 180, 216, 0.3);
+            transform: scale(1.05);
+            box-shadow: 0 20px 60px rgba(0, 180, 216, 0.15);
+        }
+
+        .pricing-card.featured:hover {
+            transform: scale(1.05) translateY(-5px);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.4rem 1.2rem;
+            background: var(--gradient);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .pricing-card h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-card .price {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 1rem 0;
+        }
+
+        .pricing-card .price span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .pricing-card .price small {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .pricing-features {
+            text-align: left;
+            margin: 2rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .pricing-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.65);
+        }
+
+        .pricing-features li .check {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .pricing-features li .cross {
+            color: rgba(255,255,255,0.2);
+        }
+
+        .pricing-card .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* ===== CTA ===== */
+        .cta {
+            position: relative;
+            text-align: center;
+            padding: 8rem 0;
+            overflow: hidden;
+        }
+
+        .cta-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at center, rgba(0, 119, 182, 0.2), transparent 70%);
+        }
+
+        .cta .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .cta h2 span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cta p {
+            color: rgba(255,255,255,0.55);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cta-note {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.35);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--dark-light);
+            padding: 4rem 0 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-brand .logo {
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .footer-brand p {
+            color: rgba(255,255,255,0.45);
+            font-size: 0.9rem;
+            max-width: 300px;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .social-links a:hover {
+            background: rgba(0, 180, 216, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .footer-col h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+        }
+
+        .footer-col ul {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .footer-col a {
+            color: rgba(255,255,255,0.45);
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-col a:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-bottom p {
+            color: rgba(255,255,255,0.3);
+            font-size: 0.85rem;
+        }
+
+        /* ===== SCROLL ANIMATIONS ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* ===== COUNTER ANIMATION ===== */
+        .counter {
+            display: inline-block;
+        }
+
+        /* ===== WATER DROP PARTICLES ===== */
+        .water-particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(0, 180, 216, 0.3);
+            border-radius: 50%;
+            animation: particleFall linear infinite;
+        }
+
+        @keyframes particleFall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* ===== BACK TO TOP ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient);
+            border: none;
+            color: var(--white);
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s;
+            z-index: 999;
+            box-shadow: 0 4px 20px rgba(0, 180, 216, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-3px);
+        }
+
+        /* ===== MOBILE MENU ===== */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 22, 40, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s;
+        }
+
+        .mobile-menu.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .mobile-menu a {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.75);
+            transition: color 0.3s;
+        }
+
+        .mobile-menu a:hover {
+            color: var(--primary);
+        }
+
+        .mobile-menu-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 2rem;
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .hero .container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero p { margin: 0 auto 2rem; }
+            .hero-buttons { justify-content: center; }
+            .hero-stats { justify-content: center; }
+            .hero-visual { order: -1; }
+            .bottle-container { width: 220px; height: 380px; }
+
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .steps { grid-template-columns: repeat(2, 1fr); }
+            .steps::before { display: none; }
+            .showcase-content { grid-template-columns: 1fr; text-align: center; }
+            .showcase-visual { order: -1; }
+            .testimonials-grid { grid-template-columns: 1fr; max-width: 500px; margin: 0 auto; }
+            .pricing-grid { grid-template-columns: 1fr; max-width: 400px; margin: 0 auto; }
+            .pricing-card.featured { transform: scale(1); }
+            .pricing-card.featured:hover { transform: translateY(-5px); }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            .mobile-menu { display: flex; }
+
+            .hero h1 { font-size: 2.5rem; }
+            .section-header h2 { font-size: 2rem; }
+            .cta h2 { font-size: 2rem; }
+
+            .features-grid { grid-template-columns: 1fr; }
+            .steps { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; text-align: center; }
+        }
+
+        /* ===== LOADING SCREEN ===== */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: var(--dark);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1.5rem;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-bottle {
+            width: 60px;
+            height: 60px;
+            position: relative;
+        }
+
+        .loader-drop {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            animation: loaderPulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes loaderPulse {
+            0%, 100% { transform: rotate(-45deg) scale(1); opacity: 1; }
+            50% { transform: rotate(-45deg) scale(1.2); opacity: 0.6; }
+        }
+
+        .loader p {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .loader-bar {
+            width: 200px;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .loader-bar-fill {
+            height: 100%;
+            background: var(--gradient);
+            border-radius: 3px;
+            animation: loaderBar 1.5s ease-in-out forwards;
+        }
+
+        @keyframes loaderBar {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADER -->
+    <div class="loader" id="loader">
+        <div class="loader-bottle">
+            <div class="loader-drop"></div>
+        </div>
+        <p>HydroSense</p>
+        <div class="loader-bar">
+            <div class="loader-bar-fill"></div>
+        </div>
+    </div>
+
+    <!-- WATER PARTICLES -->
+    <div class="water-particles" id="particles"></div>
+
+    <!-- MOBILE MENU -->
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="mobile-menu-close" id="mobileClose">✕</button>
+        <a href="#features" onclick="closeMobile()">Recursos</a>
+        <a href="#how" onclick="closeMobile()">Como Funciona</a>
+        <a href="#showcase" onclick="closeMobile()">Produto</a>
+        <a href="#testimonials" onclick="closeMobile()">Depoimentos</a>
+        <a href="#pricing" onclick="closeMobile()">Preços</a>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="#" class="logo">Hydro<span>Sense</span></a>
+            <div class="nav-links">
+                <a href="#features">Recursos</a>
+                <a href="#how">Como Funciona</a>
+                <a href="#showcase">Produto</a>
+                <a href="#testimonials">Depoimentos</a>
+                <a href="#pricing">Preços</a>
+                <a href="#pricing" class="btn btn-primary">Comprar Agora</a>
+            </div>
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+        <div class="hero-bg">
+            <div class="circle circle-1"></div>
+            <div class="circle circle-2"></div>
+            <div class="circle circle-3"></div>
+        </div>
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="dot"></span>
+                    Novo Lançamento 2026
+                </div>
+                <h1>Hidratação <span class="highlight">Inteligente</span> para sua Vida</h1>
+                <p>A HydroSense rastreia, analisa e otimiza sua hidratação diária com tecnologia de ponta. Nunca mais esqueça de beber água.</p>
+                <div class="hero-buttons">
+                    <a href="#pricing" class="btn btn-primary">
+                        🛒 Garantir a Minha
+                    </a>
+                    <a href="#how" class="btn btn-outline">
+                        ▶ Como Funciona
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <h3><span class="counter" data-target="50000">0</span>+</h3>
+                        <p>Unidades vendidas</p>
+                    </div>
+                    <div class="stat">
+                        <h3><span class="counter" data-target="4.9">0</span>★</h3>
+                        <p>Avaliação média</p>
+                    </div>
+                    <div class="stat">
+                        <h3><span class="counter" data-target="98">0</span>%</h3>
+                        <p>Satisfação</p>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="bottle-container">
+                    <div class="bottle-glow"></div>
+                    <div class="floating-ring ring-1">
+                        <div class="ring-dot"></div>
+                    </div>
+                    <div class="floating-ring ring-2">
+                        <div class="ring-dot"></div>
+                    </div>
+                    <svg class="bottle-svg" viewBox="0 0 200 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Bottle Cap -->
+                        <rect x="65" y="10" width="70" height="35" rx="8" fill="#1a3a5c" stroke="#00b4d8" stroke-width="1.5"/>
+                        <rect x="70" y="5" width="60" height="15" rx="6" fill="#0d2137" stroke="#00b4d8" stroke-width="1"/>
+                        <!-- Bottle Neck -->
+                        <rect x="75" y="45" width="50" height="40" rx="5" fill="#1a3a5c" stroke="#00b4d8" stroke-width="1"/>
+                        <!-- Bottle Body -->
+                        <path d="M75 85 L125 85 L135 120 L145 200 L145 380 Q145 410 115 410 L85 410 Q55 410 55 380 L55 200 L65 120 Z" 
+                              fill="url(#bottleGrad)" stroke="#00b4d8" stroke-width="1.5"/>
+                        <!-- Water Level -->
+                        <path d="M65 200 L135 200 L145 200 L145 380 Q145 410 115 410 L85 410 Q55 410 55 380 L55 200 L65 200 Z" 
+                              fill="url(#waterGrad)" opacity="0.6">
+                            <animate attributeName="d" 
+                                     values="M65 200 L135 200 L145 200 L145 380 Q145 410 115 410 L85 410 Q55 410 55 380 L55 200 L65 200 Z;
+                                             M65 205 L135 195 L145 200 L145 380 Q145 410 115 410 L85 410 Q55 410 55 380 L55 200 L65 200 Z;
+                                             M65 200 L135 200 L145 200 L145 380 Q145 410 115 410 L85 410 Q55 410 55 380 L55 200 L65 200 Z"
+                                     dur="3s" repeatCount="indefinite"/>
+                        </path>
+                        <!-- LED Display -->
+                        <rect x="80" y="140" width="40" height="60" rx="10" fill="#0a1628" stroke="#00b4d8" stroke-width="1"/>
+                        <text x="100" y="168" text-anchor="middle" fill="#00b4d8" font-size="14" font-weight="bold" font-family="monospace">72%</text>
+                        <text x="100" y="185" text-anchor="middle" fill="#90e0ef" font-size="7" font-family="sans-serif">HIDRATADO</text>
+                        <!-- Sensor Dots -->
+                        <circle cx="70" cy="250" r="3" fill="#00b4d8" opacity="0.6">
+                            <animate attributeName="opacity" values="0.3;0.8;0.3" dur="2s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="70" cy="270" r="3" fill="#00b4d8" opacity="0.6">
+                            <animate attributeName="opacity" values="0.3;0.8;0.3" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="70" cy="290" r="3" fill="#00b4d8" opacity="0.6">
+                            <animate attributeName="opacity" values="0.3;0.8;0.3" dur="2s" begin="1s" repeatCount="indefinite"/>
+                        </circle>
+                        <!-- Gradient Definitions -->
+                        <defs>
+                            <linearGradient id="bottleGrad" x1="55" y1="85" x2="145" y2="410">
+                                <stop offset="0%" stop-color="#1a3a5c"/>
+                                <stop offset="50%" stop-color="#0d2137"/>
+                                <stop offset="100%" stop-color="#0a1628"/>
+                            </linearGradient>
+                            <linearGradient id="waterGrad" x1="55" y1="200" x2="145" y2="410">
+                                <stop offset="0%" stop-color="#00b4d8"/>
+                                <stop offset="100%" stop-color="#0077b6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-tag">Recursos</span>
+                <h2>Tecnologia que cuida de você</h2>
+                <p>Cada detalhe foi projetado para transformar sua relação com a hidratação</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card reveal reveal-delay-1">
+                    <div class="feature-icon">🧠</div>
+                    <h3>IA Hidratante</h3>
+                    <p>Algoritmo inteligente que aprende seus hábitos e cria lembretes personalizados para manter você sempre hidratado.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-2">
+                    <div class="feature-icon">🌡️</div>
+                    <h3>Controle de Temperatura</h3>
+                    <p>Sensores mantêm sua bebida na temperatura ideal por até 24 horas. Quente ou gelada, como você preferir.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-3">
+                    <div class="feature-icon">📊</div>
+                    <h3>Dashboard em Tempo Real</h3>
+                    <p>Acompanhe seu consumo diário, semanal e mensal pelo app com gráficos detalhados e insights de saúde.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-1">
+                    <div class="feature-icon">💧</div>
+                    <h3>Purificação UV-C</h3>
+                    <p>Luz UV-C integrada elimina 99.9% das bactérias, garantindo água pura e segura a cada gole.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-2">
+                    <div class="feature-icon">🔋</div>
+                    <h3>Bateria de 30 Dias</h3>
+                    <p>Carregamento wireless com bateria de longa duração. Uma carga dura até 30 dias de uso contínuo.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-3">
+                    <div class="feature-icon">🌍</div>
+                    <h3>Eco-Friendly</h3>
+                    <p>Feita com aço inoxidável 100% reciclável. Reduza o uso de plástico e cuide do planeta enquanto cuida de você.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works" id="how">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-tag">Como Funciona</span>
+                <h2>Simples em 4 passos</h2>
+                <p>Comece sua jornada de hidratação inteligente em minutos</p>
+            </div>
+            <div class="steps">
+                <div class="step reveal reveal-delay-1">
+                    <div class="step-number">1</div>
+                    <h3>Conecte</h3>
+                    <p>Baixe o app HydroSense e pareie via Bluetooth</p>
+                </div>
+                <div class="step reveal reveal-delay-2">
+                    <div class="step-number">2</div>
+                    <h3>Configure</h3>
+                    <p>Insira seu peso, idade e nível de atividade física</p>
+                </div>
+                <div class="step reveal reveal-delay-3">
+                    <div class="step-number">3</div>
+                    <h3>Beba</h3>
+                    <p>Siga os lembretes inteligentes e beba naturalmente</p>
+                </div>
+                <div class="step reveal reveal-delay-4">
+                    <div class="step-number">4</div>
+                    <h3>Evolua</h3>
+                    <p>Acompanhe seu progresso e melhore seus hábitos</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SHOWCASE -->
+    <section class="showcase" id="showcase">
+        <div class="container">
+            <div class="showcase-content">
+                <div class="showcase-visual reveal">
+                    <svg class="showcase-bottle" viewBox="0 0 200 450" fill="none" xmlns="http://www.w3.org/2000/svg" width="250">
+                        <rect x="65" y="10" width="70" height="35" rx="8" fill="#1a3a5c" stroke="#00b4d8" stroke-width="1.5"/>
+                        <rect x="70" y="5" width="60" height="15" rx="6" fill="#0d2137" stroke="#00b4d8" stroke-width="1"/>
+                        <rect x="75" y="45" width="50" height="40" rx="5" fill="#1a3a5c" stroke="#00b4d8" stroke-width="1"/>
+                        <path d="M75 85 L125 85 L135 120 L145 200 L145 380 Q145 410 115 410 L85 410 Q55 410 55 380 L55 200 L65 120 Z" 
+                              fill="url(#bottleGrad2)" stroke="#00b4d8" stroke-width="1.5"/>
+                        <path d="M65 200 L135 200 L145 200 L145 380 Q145 410 115 410 L85 410 Q55 410 55 380 L55 200 L65 200 Z" 
+                              fill="url(#waterGrad2)" opacity="0.6">
+                            <animate attributeName="d" 
+                                     values="M65 200 L135 200 L145 200 L145 380 Q145 410 115 410 L85 410 Q55 410 55 380 L55 200 L65 200 Z;
+                                             M65 195 L135 205 L145 200 L145 380 Q145 410 115 410 L85 410 Q55 410 55 380 L55 200 L65 200 Z;
+                                             M65 200 L135 200 L145 200 L145 380 Q145 410 115 410 L85 410 Q55 410 55 380 L55 200 L65 200 Z"
+                                     dur="4s" repeatCount="indefinite"/>
+                        </path>
+                        <rect x="80" y="140" width="40" height="60" rx="10" fill="#0a1628" stroke="#00b4d8" stroke-width="1"/>
+                        <text x="100" y="168" text-anchor="middle" fill="#00b4d8" font-size="14" font-weight="bold" font-family="monospace">85%</text>
+                        <text x="100" y="185" text-anchor="middle" fill="#90e0ef" font-size="7" font-family="sans-serif">META DO DIA</text>
+                        <circle cx="130" cy="250" r="3" fill="#00b4d8" opacity="0.6">
+                            <animate attributeName="opacity" values="0.3;0.8;0.3" dur="2s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="130" cy="270" r="3" fill="#00b4d8" opacity="0.6">
+                            <animate attributeName="opacity" values="0.3;0.8;0.3" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+                        </circle>
+                        <defs>
+                            <linearGradient id="bottleGrad2" x1="55" y1="85" x2="145" y2="410">
+                                <stop offset="0%" stop-color="#1a3a5c"/>
+                                <stop offset="50%" stop-color="#0d2137"/>
+                                <stop offset="100%" stop-color="#0a1628"/>
+                            </linearGradient>
+                            <linearGradient id="waterGrad2" x1="55" y1="200" x2="145" y2="410">
+                                <stop offset="0%" stop-color="#00b4d8"/>
+                                <stop offset="100%" stop-color="#0077b6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="showcase-info reveal">
+                    <h2>Projetada para o <span>seu dia a dia</span></h2>
+                    <p>Cada componente foi escolhido a dedo para oferecer a melhor experiência de hidratação possível.</p>
+                    <div class="spec-list">
+                        <div class="spec-item">
+                            <div class="spec-icon">📐</div>
+                            <div>
+                                <h4>500ml de capacidade</h4>
+                                <p>Tamanho ideal para o dia a dia</p>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon">⚖️</div>
+                            <div>
+                                <h4>Apenas 320g</h4>
+                                <p>Leve e portátil para qualquer lugar</p>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon">🛡️</div>
+                            <div>
+                                <h4>Aço Inoxidável 316</h4>
+                                <p>Resistente e durável por anos</p>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon">💦</div>
+                            <div>
+                                <h4>100% à prova de vazamentos</h4>
+                                <p>Sistema de vedação triplo patentado</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials" id="testimonials">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-tag">Depoimentos</span>
+                <h2>O que dizem nossos clientes</h2>
+                <p>Mais de 50 mil pessoas já transformaram seus hábitos de hidratação</p>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card reveal reveal-delay-1">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <blockquote>"Desde que comecei a usar a HydroSense, minha pele melhorou, tenho mais energia e finalmente atingi minha meta diária de água. Mudou minha vida!"</blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">MC</div>
+                        <div class="author-info">
+                            <h4>Marina Costa</h4>
+                            <p>Personal Trainer</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal reveal-delay-2">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <blockquote>"Como desenvolvedor, passo horas no computador e sempre esquecia de beber água. Os lembretes inteligentes da HydroSense são perfeitos. Recomendo demais!"</blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">RS</div>
+                        <div class="author-info">
+                            <h4>Rafael Santos</h4>
+                            <p>Software Engineer</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal reveal-delay-3">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <blockquote>"O controle de temperatura é incrível! Meu chá fica quente a manhã toda no inverno. A purificação UV-C me dá total confiança na qualidade da água."</blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">AL</div>
+                        <div class="author-info">
+                            <h4>Ana Luíza Ferreira</h4>
+                            <p>Nutricionista</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="pricing" id="pricing">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-tag">Preços</span>
+                <h2>Escolha seu plano</h2>
+                <p>Invista na sua saúde com a melhor tecnologia de hidratação</p>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card reveal reveal-delay-1">
+                    <h3>Essential</h3>
+                    <p style="color: rgba(255,255,255,0.45); font-size: 0.85rem;">Para quem está começando</p>
+                    <div class="price">R$199 <span><small>un.</small></span></div>
+                    <ul class="pricing-features">
+                        <li><span class="check">✓</span> Garrafa HydroSense 500ml</li>
+                        <li><span class="check">✓</span> Sensor de hidratação</li>
+                        <li><span class="check">✓</span> App básico</li>
+                        <li><span class="check">✓</span> Carregamento USB-C</li>
+                        <li><span class="cross">✕</span> Controle de temperatura</li>
+                        <li><span class="cross">✕</span> Purificação UV-C</li>
+                    </ul>
+                    <a href="#" class="btn btn-outline" onclick="handlePurchase('Essential')">Escolher Essential</a>
+                </div>
+                <div class="pricing-card featured reveal reveal-delay-2">
+                    <div class="popular-badge">⭐ Mais Popular</div>
+                    <h3>Pro</h3>
+                    <p style="color: rgba(255,255,255,0.45); font-size: 0.85rem;">Experiência completa</p>
+                    <div class="price">R$349 <span><small>un.</small></span></div>
+                    <ul class="pricing-features">
+                        <li><span class="check">✓</span> Garrafa HydroSense 500ml</li>
+                        <li><span class="check">✓</span> Sensor de hidratação avançado</li>
+                        <li><span class="check">✓</span> App Premium (IA inclusa)</li>
+                        <li><span class="check">✓</span> Carregamento Wireless</li>
+                        <li><span class="check">✓</span> Controle de temperatura</li>
+                        <li><span class="cross">✕</span> Purificação UV-C</li>
+                    </ul>
+                    <a href="#" class="btn btn-primary" onclick="handlePurchase('Pro')">Escolher Pro</a>
+                </div>
+                <div class="pricing-card reveal reveal-delay-3">
+                    <h3>Ultra</h3>
+                    <p style="color: rgba(255,255,255,0.45); font-size: 0.85rem;">O máximo em tecnologia</p>
+                    <div class="price">R$499 <span><small>un.</small></span></div>
+                    <ul class="pricing-features">
+                        <li><span class="check">✓</span> Garrafa HydroSense 750ml</li>
+                        <li><span class="check">✓</span> Sensor de hidratação Pro</li>
+                        <li><span class="check">✓</span> App Premium + Relatórios</li>
+                        <li><span class="check">✓</span> Carregamento Wireless</li>
+                        <li><span class="check">✓</span> Controle de temperatura</li>
+                        <li><span class="check">✓</span> Purificação UV-C</li>
+                    </ul>
+                    <a href="#" class="btn btn-outline" onclick="handlePurchase('Ultra')">Escolher Ultra</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <div class="cta-bg"></div>
+        <div class="container">
+            <h2 class="reveal">Pronto para mudar seus <span>hábitos</span>?</h2>
+            <p class="reveal">Junte-se a mais de 50.000 pessoas que já descobriram o poder da hidratação inteligente.</p>
+            <div class="cta-buttons reveal">
+                <a href="#pricing" class="btn btn-primary">🛒 Comprar Agora — Frete Grátis</a>
+                <a href="#features" class="btn btn-outline">Saiba Mais</a>
+            </div>
+            <p class="cta-note reveal">🔒 Compra segura • 30 dias de garantia • Frete grátis para todo Brasil</p>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo">Hydro<span>Sense</span></a>
+                    <p>Transformando a forma como o mundo se hidrata, uma garrafa inteligente por vez.</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Instagram">📷</a>
+                        <a href="#" aria-label="Twitter">🐦</a>
+                        <a href="#" aria-label="YouTube">▶️</a>
+                        <a href="#" aria-label="LinkedIn">💼</a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Produto</h4>
+                    <ul>
+                        <li><a href="#features">Recursos</a></li>
+                        <li><a href="#pricing">Preços</a></li>
+                        <li><a href="#">App</a></li>
+                        <li><a href="#">Acessórios</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Empresa</h4>
+                    <ul>
+                        <li><a href="#">Sobre nós</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Carreiras</a></li>
+                        <li><a href="#">Imprensa</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Suporte</h4>
+                    <ul>
+                        <li><a href="#">Central de Ajuda</a></li>
+                        <li><a href="#">Contato</a></li>
+                        <li><a href="#">Garantia</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 HydroSense. Todos os direitos reservados.</p>
+                <p>Feito com 💙 para um mundo mais hidratado</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BACK TO TOP -->
+    <button class="back-to-top" id="backToTop" aria-label="Voltar ao topo">↑</button>
+
+    <!-- PURCHASE MODAL -->
+    <div id="purchaseModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(10px); z-index:10000; align-items:center; justify-content:center;">
+        <div style="background:var(--dark-light); border:1px solid rgba(0,180,216,0.2); border-radius:24px; padding:3rem; max-width:450px; width:90%; text-align:center; position:relative; animation: modalIn 0.4s ease;">
+            <button onclick="closeModal()" style="position:absolute; top:1rem; right:1.5rem; background:none; border:none; color:rgba(255,255,255,0.5); font-size:1.5rem; cursor:pointer;">✕</button>
+            <div style="font-size:3rem; margin-bottom:1rem;">🎉</div>
+            <h3 style="font-size:1.5rem; margin-bottom:0.5rem;">Ótima Escolha!</h3>
+            <p style="color:rgba(255,255,255,0.55); margin-bottom:1.5rem;">Você selecionou o plano <strong id="modalPlan" style="color:var(--primary);"></strong>. Em breve você será redirecionado para o checkout.</p>
+            <a href="#" class="btn btn-primary" onclick="closeModal()" style="width:100%; justify-content:center;">Continuar</a>
+        </div>
+    </div>
+
+    <style>
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+    </style>
+
+    <script>
+        // ===== LOADER =====
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1800);
+        });
+
+        // ===== PARTICLES =====
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const count = window.innerWidth < 768 ? 15 : 30;
+
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                particle.style.animationDelay = (Math.random() * 10) + 's';
+                particle.style.width = (Math.random() * 3 + 2) + 'px';
+                particle.style.height = particle.style.width;
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // ===== NAVBAR SCROLL =====
+        const navbar = document.getElementById('navbar');
+        const backToTop = document.getElementById('backToTop');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            if (window.scrollY > 500) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ===== MOBILE MENU =====
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileClose = document.getElementById('mobileClose');
+
+        hamburger.addEventListener('click', () => {
+            mobileMenu.classList.add('active');
+        });
+
+        mobileClose.addEventListener('click', closeMobile);
+
+        function closeMobile() {
+            mobileMenu.classList.remove('active');
+        }
+
+        // ===== SCROLL REVEAL =====
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ===== COUNTER ANIMATION =====
+        const counters = document.querySelectorAll('.counter');
+
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counter = entry.target;
+                    const target = parseFloat(counter.getAttribute('data-target'));
+                    const isDecimal = target % 1 !== 0;
+                    const duration = 2000;
+                    const start = performance.now();
+
+                    function updateCounter(currentTime) {
+                        const elapsed = currentTime - start;
+                        const progress = Math.min(elapsed / duration, 1);
+                        
+                        // Ease out cubic
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        const current = eased * target;
+
+                        if (isDecimal) {
+                            counter.textContent = current.toFixed(1);
+                        } else {
+                            counter.textContent = Math.floor(current).toLocaleString('pt-BR');
+                        }
+
+                        if (progress < 1) {
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            if (isDecimal) {
+                                counter.textContent = target.toFixed(1);
+                            } else {
+                                counter.textContent = target.toLocaleString('pt-BR');
+                            }
+                        }
+                    }
+
+                    requestAnimationFrame(updateCounter);
+                    counterObserver.unobserve(counter);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        counters.forEach(c => counterObserver.observe(c));
+
+        // ===== PURCHASE MODAL =====
+        function handlePurchase(plan) {
+            event.preventDefault();
+            document.getElementById('modalPlan').textContent = plan;
+            const modal = document.getElementById('purchaseModal');
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('purchaseModal').style.display = 'none';
+        }
+
+        document.getElementById('purchaseModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+
+        // ===== SMOOTH SCROLL FOR ANCHOR LINKS =====
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // ===== TILT EFFECT ON FEATURE CARDS =====
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+            });
+        });
+
+        // ===== KEYBOARD ACCESSIBILITY =====
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeMobile();
+            }
+        });
+    </script>
+</body>
+</html>
